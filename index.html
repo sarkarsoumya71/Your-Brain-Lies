@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notification urge diagnostic checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --border: #e2e0da;
+    --border-light: #eeedea;
+    --text: #1a1a18;
+    --text-muted: #6b6a65;
+    --text-faint: #9c9b96;
+    --accent: #b44a2d;
+    --accent-bg: #fdf0ec;
+    --tag-dopamine: #faeeda; --tag-dopamine-text: #854f0b;
+    --tag-focus: #fcebeb; --tag-focus-text: #791f1f;
+    --tag-identity: #e6f1fb; --tag-identity-text: #0c447c;
+    --tag-anxiety: #e1f5ee; --tag-anxiety-text: #085041;
+    --tag-understim: #f1efe8; --tag-understim-text: #444441;
+    --mono: 'IBM Plex Mono', monospace;
+    --serif: 'Source Serif 4', Georgia, serif;
+  }
+
+  body {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    padding: 3rem 1.5rem;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header { margin-bottom: 2.5rem; }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    margin-bottom: 0.4rem;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .toolbar button {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .toolbar button:hover { background: var(--border-light); border-color: var(--text-muted); }
+
+  .toolbar .status {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-left: auto;
+    transition: color 0.3s;
+  }
+
+  .toolbar .status.saved { color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  thead tr {
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    text-align: left;
+  }
+
+  th:first-child { width: 24%; }
+  th:nth-child(2) { width: 34%; }
+  th:nth-child(3) { width: 34%; }
+  th:last-child { width: 8%; text-align: center; }
+
+  td {
+    padding: 12px 14px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  td[contenteditable="true"] {
+    outline: none;
+    border-radius: 2px;
+    transition: background 0.15s;
+  }
+
+  td[contenteditable="true"]:focus {
+    background: var(--accent-bg);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-bottom: 6px;
+  }
+
+  .tag-dopamine { background: var(--tag-dopamine); color: var(--tag-dopamine-text); }
+  .tag-focus { background: var(--tag-focus); color: var(--tag-focus-text); }
+  .tag-identity { background: var(--tag-identity); color: var(--tag-identity-text); }
+  .tag-anxiety { background: var(--tag-anxiety); color: var(--tag-anxiety-text); }
+  .tag-understim { background: var(--tag-understim); color: var(--tag-understim-text); }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--text-faint);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 3px;
+    transition: color 0.15s, background 0.15s;
+    font-family: var(--mono);
+  }
+
+  .delete-btn:hover { color: #a32d2d; background: #fcebeb; }
+
+  .cut-through {
+    display: block;
+    margin-top: 2rem;
+    padding: 14px 18px;
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    font-size: 13px;
+    color: var(--accent);
+    line-height: 1.6;
+  }
+
+  .cut-through strong { font-weight: 500; }
+
+  @media (max-width: 640px) {
+    body { padding: 1.5rem 1rem; }
+    th:last-child, td:last-child { display: none; }
+    th:first-child { width: 30%; }
+    th:nth-child(2) { width: 35%; }
+    th:nth-child(3) { width: 35%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Notification urge diagnostic</h1>
+  <p class="subtitle">Run top-to-bottom when the urge hits. Fix the first match. Don't trust the urge until you've cleared the list.</p>
+</header>
+
+<div class="toolbar">
+  <button onclick="addRow()">+ add row</button>
+  <button onclick="resetData()">reset to default</button>
+  <span class="status" id="status"></span>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>The lie</th>
+      <th>What's actually happening</th>
+      <th>Counter-measure</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<div class="cut-through" contenteditable="true" id="cut-through">
+  <strong>The diagnostic question that cuts through all rows:</strong> "What am I actually avoiding right now?"
+</div>
+
+<script>
+const STORAGE_KEY = 'notif-checklist-v1';
+const CUT_KEY = 'notif-checklist-cut-v1';
+
+const DEFAULT_ROWS = [
+  {
+    tag: 'dopamine', tagLabel: 'dopamine seeking',
+    lie: '"Something important might have happened"',
+    actual: 'You want the variable reward hit, not the information. Slot machine mechanics.',
+    fix: 'Set a 10-min timer. "I will check every app, but first I finish this one task." If the urge dissolves, it was never about the notification.'
+  },
+  {
+    tag: 'focus', tagLabel: 'focus escape',
+    lie: '"Let me just quickly check, then I\'ll get back to it"',
+    actual: 'Deep work is expensive. At the 10-15 min mark your limbic system lobbies for relief, disguised as productivity.',
+    fix: 'Name the task you\'re avoiding out loud. "I\'m not checking mail. I\'m escaping this paragraph." Then write one more sentence before deciding.'
+  },
+  {
+    tag: 'identity', tagLabel: 'identity maintenance',
+    lie: '"I need to stay on top of things"',
+    actual: 'Your self-image as "responsive" or "in demand" needs reinforcing because the current task isn\'t giving you that feeling.',
+    fix: 'Ask: "If I check in 2 hours instead of now, what actually breaks?" If nothing, the urge is ego, not logistics. Batch responses at set times.'
+  },
+  {
+    tag: 'anxiety', tagLabel: 'anxiety loop',
+    lie: '"I wonder if they replied yet"',
+    actual: 'Something unresolved (decision, conversation, outcome) is cycling. Checking feels like action. It\'s scratching the itch, not treating the rash.',
+    fix: 'Write down the unresolved thing and one concrete next step for it. Even "I\'ll follow up Thursday" closes the loop enough to quiet the cycle.'
+  },
+  {
+    tag: 'understim', tagLabel: 'understimulation',
+    lie: '"I\'m bored, this isn\'t interesting"',
+    actual: 'Blood sugar low, dehydrated, or genuinely under-challenged. Your brain wants any input, and the phone is the path of least resistance.',
+    fix: 'Drink water. Eat something. Stand up and walk for 2 minutes. If the urge survives all three, the task itself may need restructuring, not your willpower.'
+  }
+];
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function save(rows) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+  const el = document.getElementById('status');
+  el.textContent = 'saved';
+  el.classList.add('saved');
+  setTimeout(() => { el.textContent = ''; el.classList.remove('saved'); }, 1500);
+}
+
+function saveCut() {
+  localStorage.setItem(CUT_KEY, document.getElementById('cut-through').innerHTML);
+}
+
+function getRowsFromDOM() {
+  const rows = [];
+  document.querySelectorAll('#tbody tr').forEach(tr => {
+    const cells = tr.querySelectorAll('td[contenteditable]');
+    const tagEl = tr.querySelector('.tag');
+    rows.push({
+      tag: tagEl ? tagEl.dataset.tag : 'understim',
+      tagLabel: tagEl ? tagEl.textContent : '',
+      lie: cells[0] ? cells[0].innerText : '',
+      actual: cells[1] ? cells[1].innerText.replace(tagEl ? tagEl.textContent : '', '').trim() : '',
+      fix: cells[2] ? cells[2].innerText : ''
+    });
+  });
+  return rows;
+}
+
+function render(rows) {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  rows.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td contenteditable="true">${esc(row.lie)}</td>
+      <td contenteditable="true"><span class="tag tag-${row.tag}" data-tag="${row.tag}">${esc(row.tagLabel)}</span><br>${esc(row.actual)}</td>
+      <td contenteditable="true">${esc(row.fix)}</td>
+      <td style="text-align:center;vertical-align:middle"><button class="delete-btn" onclick="deleteRow(${i})" title="delete row">&times;</button></td>
+    `;
+    tr.querySelectorAll('td[contenteditable]').forEach(td => {
+      td.addEventListener('blur', () => save(getRowsFromDOM()));
+    });
+    tbody.appendChild(tr);
+  });
+
+  const savedCut = localStorage.getItem(CUT_KEY);
+  if (savedCut) document.getElementById('cut-through').innerHTML = savedCut;
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function deleteRow(i) {
+  const rows = getRowsFromDOM();
+  rows.splice(i, 1);
+  save(rows);
+  render(rows);
+}
+
+function addRow() {
+  const rows = getRowsFromDOM();
+  rows.push({ tag: 'understim', tagLabel: 'new category', lie: '"..."', actual: 'Describe what\'s really happening.', fix: 'What\'s the counter-measure?' });
+  save(rows);
+  render(rows);
+  const lastRow = document.querySelector('#tbody tr:last-child td');
+  if (lastRow) lastRow.focus();
+}
+
+function resetData() {
+  if (!confirm('Reset to default? Your edits will be lost.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(CUT_KEY);
+  render(DEFAULT_ROWS);
+  document.getElementById('cut-through').innerHTML = '<strong>The diagnostic question that cuts through all rows:</strong> "What am I actually avoiding right now?"';
+}
+
+document.getElementById('cut-through').addEventListener('blur', saveCut);
+
+const saved = load();
+render(saved || DEFAULT_ROWS);
+</script>
+
+</body>
+</html>
